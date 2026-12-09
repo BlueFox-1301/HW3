@@ -1,5 +1,10 @@
 package il.ac.tau.cs.software1.collections;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -11,8 +16,38 @@ public class CollectionsExercise {
 	 * @post: the given list and the maps in it are not changed
 	 */
 	public static Map<Character, Integer> processDicts(List<Map<Character, Set<String>>> mapsList) { // Question 14
-		// TODO: implement
-		return null;
+	
+		Map<Character, Map<String, Integer>> counts = new HashMap<>();
+
+		for (Map<Character, Set<String>> dict : mapsList) {
+			for (Map.Entry<Character, Set<String>> entry : dict.entrySet()) {
+				Character ch = entry.getKey();
+				Set<String> words = entry.getValue();
+
+				if (!counts.containsKey(ch)) {
+					counts.put(ch, new HashMap<>());
+				}
+				Map<String, Integer> wordCounts = counts.get(ch);
+
+				for (String word : words) {
+					wordCounts.put(word, wordCounts.getOrDefault(word, 0) + 1);
+				}
+			}
+		}
+
+		Map<Character, Integer> result = new HashMap<>();
+		for (Map.Entry<Character, Map<String, Integer>> entry : counts.entrySet()) {
+			int maxCount = 0;
+			for (int count : entry.getValue().values()) {
+				if (count > maxCount) {
+					maxCount = count;
+				}
+			}
+			result.put(entry.getKey(), maxCount);
+		}
+
+		return result;
+
 	}
 
 	/*
@@ -21,7 +56,22 @@ public class CollectionsExercise {
 	 * @post: lst is not changed
 	 */
 	public static List<Integer> weirdSort(List<Integer> lst, int p) { // Question 15
-		// TODO: implement
-		return null;
+		
+		List<Integer> result = new ArrayList<>(lst);
+
+		Comparator<Integer> comparator = new Comparator<Integer>() {
+			public int compare(Integer a, Integer b) {
+				int remA = a % p;
+				int remB = b % p;
+				if (remA == remB) {
+					return 0;
+				}
+				return Double.compare(Math.cos(remA), Math.cos(remB));
+			}
+		};
+
+		Collections.sort(result, comparator);
+		return result;
 	}
+
 }
